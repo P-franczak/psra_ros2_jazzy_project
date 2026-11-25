@@ -35,6 +35,9 @@ ros2 run roboracer_sim wall_pid_controller
 by uruchomic pure-pursuit
 ros2 run roboracer_sim line_follower_pure_pursuit
 
+by uruchomic stanleya
+ros2 run roboracer_sim line_follower_stanley
+
 
 
 

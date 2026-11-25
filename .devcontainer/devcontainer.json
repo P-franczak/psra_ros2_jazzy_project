@@ -1,37 +1,35 @@
+
 {
-	"dockerComposeFile": [
-		"compose.yaml"
-	],
-	"initializeCommand": "xhost +local:docker",
-	// Instaluje zależności z package.xml wszystkich pakietów w src (rosdep) przy tworzeniu kontenera
-	// "onCreateCommand": "/bin/bash /home/developer/ros2_ws/src/.devcontainer/setup.sh",
-	"service": "workspace",
-	"remoteUser": "developer",
-	// Remap developer's UID/GID to the host user's so the mounted workspace is writable
-	"updateRemoteUserUID": true,
-	"workspaceFolder": "/home/developer/ros2_ws/src",
-	"shutdownAction": "stopCompose",
-	// Set *default* container specific settings.json values on container create.
-	"customizations": {
-		"vscode": {
-			"settings": {
-				"terminal.integrated.profiles.linux": {
-					"bash": {
-						"path": "bash",
-						"icon": "terminal-bash"
-					}
-				},
-				"terminal.integrated.defaultProfile.linux": "bash"
-			},
-			"extensions": [
-				"ms-vscode.cpptools",
-				"ms-python.python",
-				"ajshort.msg",
-				"twxs.cmake",
-				"redhat.vscode-xml",
-				"actboy168.tasks",
-				"brpaz.file-templates"
-			]
-		}
-	}
+  "name": "ROS 2 Jazzy (Windows WSL)",
+  "dockerComposeFile": [
+    "compose.windows.yaml"
+  ],
+  "service": "workspace",
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/home/developer/ros2_ws/src",
+  "shutdownAction": "stopCompose",
+  "initializeCommand": "xhost +local:docker",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "bash",
+            "icon": "terminal-bash"
+          }
+        },
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "ajshort.msg",
+        "twxs.cmake",
+        "redhat.vscode-xml",
+        "actboy168.tasks",
+        "brpaz.file-templates"
+      ]
+    }
+  }
 }

@@ -7,6 +7,7 @@ from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from rcl_interfaces.msg import SetParametersResult
 from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import Twist
+from std_msgs.msg import Float32, Bool
 
 
 class WallPidController(Node):
@@ -14,9 +15,9 @@ class WallPidController(Node):
         super().__init__('wall_pid_controller')
 
         # Deklaracja parametrów regulatora i jazdy
-        self.declare_parameter('kp', 0.50)
-        self.declare_parameter('ki', 0.05)
-        self.declare_parameter('kd', 0.8)
+        self.declare_parameter('kp', 0.45)
+        self.declare_parameter('ki', 0.1)
+        self.declare_parameter('kd', 1.0)
         self.declare_parameter('speed', 3.0)
         self.declare_parameter('min_speed', 0.4)
         self.declare_parameter('max_steering', 1.0)
@@ -31,7 +32,12 @@ class WallPidController(Node):
         # Zmienne stanu skanu i regulatora PID
         self.scan = None
         self.scan_received_time = None
+        self.camera_error = None
+        self.camera_received_time = None
+        self.line_detected = False
+        self.line_detected_time = None
         self.last_processed_scan_time = None
+        self.control_mode = None
 
         self.last_error = None
         self.integral = 0.0
@@ -48,6 +54,12 @@ class WallPidController(Node):
         self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
         self.subscription = self.create_subscription(
             LaserScan, '/scan', self.scan_callback, scan_qos
+        )
+        self.camera_subscription = self.create_subscription(
+            Float32, '/camera/line_error', self.camera_callback, 10
+        )
+        self.line_detected_subscription = self.create_subscription(
+            Bool, '/camera/line_detected', self.line_detected_callback, 10
         )
 
         # Wyższa częstotliwość pętli (30 Hz) dla płynniejszej reakcji
@@ -77,6 +89,15 @@ class WallPidController(Node):
     def scan_callback(self, msg: LaserScan):
         self.scan = msg
         self.scan_received_time = self.get_clock().now()
+
+    def camera_callback(self, msg: Float32):
+        self.camera_error = float(msg.data)
+        self.camera_received_time = self.get_clock().now()
+
+
+    def line_detected_callback(self, msg: Bool):
+        self.line_detected = bool(msg.data)
+        self.line_detected_time = self.get_clock().now()
 
     @staticmethod
     def normalize_angle_deg(angle_deg: float) -> float:
@@ -150,6 +171,8 @@ class WallPidController(Node):
             self.publish_stop()
             return
 
+        # Utrata obrazu lub linii nie zatrzymuje jazdy:
+        # sterowanie przejmuje LiDAR.
         # Unikaj ponownego przeliczania pochodnej PID dla tej samej ramki skanu
         if self.last_processed_scan_time == self.scan_received_time:
             return
@@ -194,7 +217,26 @@ class WallPidController(Node):
         lookahead_error = front_left - front_right
 
         w_look = self.lookahead_weight
-        error = (1.0 - w_look) * side_error + w_look * lookahead_error
+        lidar_error = (1.0 - w_look) * side_error + w_look * lookahead_error
+
+        # Automatyczny wybor trybu: kamera albo oryginalny LiDAR.
+        camera_available = (
+            self.camera_error is not None
+            and self.camera_received_time is not None
+            and self.line_detected_time is not None
+            and self.line_detected
+            and (now - self.camera_received_time).nanoseconds / 1e9 <= 0.5
+            and (now - self.line_detected_time).nanoseconds / 1e9 <= 0.5
+        )
+
+        new_mode = 'LINE FOLLOWING' if camera_available else 'LIDAR FOLLOWING'
+
+        if new_mode != self.control_mode:
+            self.control_mode = new_mode
+            self.reset_pid()
+            self.get_logger().warning(f'Zmiana trybu jazdy: {new_mode}')
+
+        error = lidar_error
 
         # 4. Krok czasowy dt
         dt = 0.05

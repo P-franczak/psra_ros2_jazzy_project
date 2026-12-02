@@ -26,3 +26,4 @@ services:
       - MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
       - LD_LIBRARY_PATH=/usr/lib/wsl/lib
       - LIBGL_ALWAYS_SOFTWARE=false
+      - GALLIUM_DRIVER=d3d12

@@ -35,6 +35,8 @@ setup(
             'wall_pid_controller = roboracer_sim.wall_pid_controller:main',
             'line_follower_pure_pursuit = roboracer_sim.line_follower_pure_pursuit:main',
             'evaluate_controller = roboracer_sim.evaluate_controller:main',
+            'line_follower_stanley = roboracer_sim.line_follower_stanley:main',
+            # 'camera_line_detector = roboracer_sim.camera_line_detector:main',
         ],
     },
 )

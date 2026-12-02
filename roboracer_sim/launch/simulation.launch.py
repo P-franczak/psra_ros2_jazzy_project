@@ -86,6 +86,15 @@ def generate_launch_description():
                  'line_rgb': [250, 215, 20]}],
     output='screen'
 )
+    line_follower_DW = Node(
+    package='roboracer_sim',
+    executable='line_follower_pure_pursuit_DW',
+    parameters=[{'use_sim_time': True,
+                 'camera_height': 0.12,      # from URDF
+                 'camera_pitch_deg': 0.0,   # from URDF
+                 'line_rgb': [250, 215, 20]}],
+    output='screen'
+)
 
     return LaunchDescription([
         body_arg,

@@ -1,0 +1,10 @@
+=== Wynik ewaluacji regulatora ===
+Regulator: line_follower_pure_pursuit
+Status: one lap completed
+Czas okrążenia: 65.31 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 1922
+Błąd średni bezwzględny: 0.085 m
+RMSE odchyłki od centerline: 0.121 m
+95. percentyl błędu: 0.284 m
+Maksymalna odchyłka: 0.434 m

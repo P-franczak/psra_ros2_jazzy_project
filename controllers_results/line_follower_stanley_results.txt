@@ -1,0 +1,10 @@
+=== Wynik ewaluacji regulatora ===
+Regulator: line_follower_stanley
+Status: one lap completed
+Czas okrążenia: 101.93 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 2999
+Błąd średni bezwzględny: 0.038 m
+RMSE odchyłki od centerline: 0.053 m
+95. percentyl błędu: 0.126 m
+Maksymalna odchyłka: 0.158 m

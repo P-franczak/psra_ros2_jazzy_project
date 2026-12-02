@@ -165,6 +165,12 @@ z symulacyjnego ground truth na `/odom`; domyślne położenie toru to
 `x=0.7, y=-2.0, yaw=0°`. Można je zmienić opcjami `--track-x`, `--track-y`
 i `--track-yaw`, a ścieżkę STL opcją `--track-file`.
 
+Wynik każdego regulatora jest zapisywany w
+`controllers_results/{controller}_results.txt` w bieżącym katalogu. Po
+zebraniu wyników można utworzyć wykresy porównawcze poleceniem
+`python3 scripts/compare_controllers.py`, uruchomionym z katalogu głównego
+workspace'u. Wykresy zostaną zapisane w `controllers_results`.
+
 
 ## Dodatkowe materiały
 * [Getting Started](docs/getting_started.md)

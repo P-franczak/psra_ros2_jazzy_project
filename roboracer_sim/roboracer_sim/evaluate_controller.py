@@ -180,33 +180,48 @@ class ControllerEvaluator(Node):
                 self.process.wait()
 
     def print_summary(self):
-        """Print lap status, duration, and trajectory error statistics."""
-        print('\n=== Wynik ewaluacji regulatora ===')
-        print(f'Regulator: {self.args.controller}')
-        print(f'Status: {self.finish_reason}')
+        """Print and save lap status, duration, and trajectory statistics."""
+        lines = [
+            '=== Wynik ewaluacji regulatora ===',
+            f'Regulator: {self.args.controller}',
+            f'Status: {self.finish_reason}',
+        ]
         if self.completed_lap:
-            print(f'Czas okrążenia: {self.lap_time:.2f} s')
-            print(f'Długość referencyjna: {self.path_length:.2f} m')
-        if not self.errors:
-            print(
+            lines.extend((
+                f'Czas okrążenia: {self.lap_time:.2f} s',
+                f'Długość referencyjna: {self.path_length:.2f} m',
+            ))
+        if self.errors:
+            absolute_errors = [abs(error) for error in self.errors]
+            rmse = math.sqrt(
+                statistics.mean(error ** 2 for error in self.errors))
+            percentile_index = math.ceil(0.95 * len(absolute_errors)) - 1
+            percentile = sorted(absolute_errors)[percentile_index]
+            lines.extend((
+                f'Próbki ground truth: {len(self.errors)}',
+                f'Błąd średni bezwzględny: '
+                f'{statistics.mean(absolute_errors):.3f} m',
+                f'RMSE odchyłki od centerline: {rmse:.3f} m',
+                f'95. percentyl błędu: {percentile:.3f} m',
+                f'Maksymalna odchyłka: {max(absolute_errors):.3f} m',
+            ))
+            if not self.completed_lap:
+                lines.append(
+                    f'Przejechany postęp: {self.lap_progress:.2f} m')
+        else:
+            lines.append(
                 f'Brak próbek z {self.args.odom_topic}; nie obliczono '
                 'błędu trajektorii. Sprawdź topic odometrii, QoS oraz '
                 'ROS_DOMAIN_ID.')
-            return
-        absolute_errors = [abs(error) for error in self.errors]
-        print(f'Próbki ground truth: {len(self.errors)}')
-        print(
-            f'Błąd średni bezwzględny: '
-            f'{statistics.mean(absolute_errors):.3f} m')
-        rmse = math.sqrt(
-            statistics.mean(error ** 2 for error in self.errors))
-        print(f'RMSE odchyłki od centerline: {rmse:.3f} m')
-        percentile_index = math.ceil(0.95 * len(absolute_errors)) - 1
-        percentile = sorted(absolute_errors)[percentile_index]
-        print(f'95. percentyl błędu: {percentile:.3f} m')
-        print(f'Maksymalna odchyłka: {max(absolute_errors):.3f} m')
-        if not self.completed_lap:
-            print(f'Przejechany postęp: {self.lap_progress:.2f} m')
+
+        summary = '\n'.join(lines)
+        results_dir = Path.cwd() / 'src/controllers_results'
+        results_dir.mkdir(parents=True, exist_ok=True)
+        results_file = (
+            results_dir / f'{self.args.controller}_results.txt')
+        results_file.write_text(summary + '\n', encoding='utf-8')
+        print(f'\n{summary}')
+        print(f'Zapisano wynik: {results_file}')
 
 
 def parse_args(argv):

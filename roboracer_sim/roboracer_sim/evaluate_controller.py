@@ -31,6 +31,8 @@ from roboracer_sim.track_metrics import (
 CONTROLLERS = {
     'wall_pid_controller': 'wall_pid_controller',
     'line_follower_pure_pursuit': 'line_follower_pure_pursuit',
+    'line_follower_pure_pursuit_DW': 'line_follower_pure_pursuit_DW',
+    'line_follower_stanley': 'line_follower_stanley',
 }
 
 

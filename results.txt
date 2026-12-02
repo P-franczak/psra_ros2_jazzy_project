@@ -1,0 +1,46 @@
+=== Wynik ewaluacji regulatora ===
+Regulator: wall_pid_controller
+Status: one lap completed
+Czas okrążenia: 42.81 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 1260
+Błąd średni bezwzględny: 0.226 m
+RMSE odchyłki od centerline: 0.334 m
+95. percentyl błędu: 0.754 m
+Maksymalna odchyłka: 1.069 m
+
+
+=== Wynik ewaluacji regulatora ===
+Regulator: line_follower_pure_pursuit
+Status: one lap completed
+Czas okrążenia: 65.76 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 1935
+Błąd średni bezwzględny: 0.084 m
+RMSE odchyłki od centerline: 0.120 m
+95. percentyl błędu: 0.298 m
+Maksymalna odchyłka: 0.403 m
+
+
+=== Wynik ewaluacji regulatora ===
+Regulator: line_follower_pure_pursuit_DW
+Status: one lap completed
+Czas okrążenia: 51.99 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 1530
+Błąd średni bezwzględny: 0.186 m
+RMSE odchyłki od centerline: 0.236 m
+95. percentyl błędu: 0.514 m
+Maksymalna odchyłka: 0.593 m
+
+
+=== Wynik ewaluacji regulatora ===
+Regulator: line_follower_stanley
+Status: one lap completed
+Czas okrążenia: 123.96 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 3639
+Błąd średni bezwzględny: 0.034 m
+RMSE odchyłki od centerline: 0.045 m
+95. percentyl błędu: 0.108 m
+Maksymalna odchyłka: 0.136 m

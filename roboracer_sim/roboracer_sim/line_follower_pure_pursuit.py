@@ -17,11 +17,12 @@ class LineFollowerPurePursuit(Node):
 
     DEFAULTS = {
         # Pure Pursuit / jazda
-        'speed': 0.8,
+        'speed': 1.5,
         'min_speed': 0.5,
-        'lookahead_gain': 0.8,       # Ld = gain * v
-        'lookahead_min': 0.8,        # [m] (najblizsza widoczna ziemia ~0.63 m od tylnej osi)
-        'lookahead_max': 2.0,        # [m]
+        'lookahead_gain': 3.0,       # Ld = gain * v  (dluzsze Ld = spokojniejsza jazda po prostej)
+        'lookahead_min': 1.0,        # [m] (najblizsza widoczna ziemia ~0.63 m od tylnej osi)
+        'lookahead_max': 2.2,        # [m] (widoczna linia siega ~2.7 m od tylnej osi)
+        'steering_gain': 1.0,        # mnoznik kappa (<1 tlumi, >1 wzmacnia skret)
         'curve_speed_gain': 0.6,     # v = speed / (1 + gain * |kappa|)
         'wheelbase': 0.325,          # [m] z URDF
         'steering_limit': 0.42,      # [rad] z URDF -> kappa_max = tan(limit)/wheelbase
@@ -117,7 +118,7 @@ class LineFollowerPurePursuit(Node):
         ld = max(self.lookahead_min, min(self.lookahead_max, ld))
         target, ld_eff = self.pick_target(pts, ld)
 
-        kappa = 2.0 * target[1] / (ld_eff ** 2)
+        kappa = self.steering_gain * 2.0 * target[1] / (ld_eff ** 2)
         kappa_max = math.tan(self.steering_limit) / self.wheelbase
         kappa = max(-kappa_max, min(kappa_max, kappa))
 

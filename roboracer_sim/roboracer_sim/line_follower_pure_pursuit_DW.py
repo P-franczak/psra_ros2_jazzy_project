@@ -21,8 +21,8 @@ class LineFollowerPurePursuit(Node):
 
     DEFAULTS = {
         # Pure Pursuit / jazda
-        'speed': 2.0,
-        'min_speed': 1.0,
+        'speed': 1.5,
+        'min_speed': 0.4,
         'lookahead_gain': 3.0,       # Ld = gain * v
         'lookahead_min': 1.0,        # [m] (najblizsza widoczna ziemia ~0.63 m od tylnej osi)
         'lookahead_max': 2.2,        # [m] (widoczna linia siega ~2.7 m od tylnej osi)

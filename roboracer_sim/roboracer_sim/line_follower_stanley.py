@@ -14,8 +14,8 @@ class LineFollowerStanley(Node):
 
     DEFAULTS = {
         # Sterowanie Stanley
-        'speed': 0.8,
-        'min_speed': 0.5,
+        'speed': 1.0,
+        'min_speed': 0.4,
         'k': 1.0,                    # wzmocnienie regulatora
         'ks': 0.5,                   # stala zmiekczajaca [m/s]
         'curve_speed_gain': 1.0,

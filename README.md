@@ -74,6 +74,31 @@ Należy pamiętać, aby po zbudowaniu wywołać komendę lub pracować w nowym t
 1. Zbuduj obszar roboczy wraz z simple_example package.  
 2. Uruchom launcha `example.launch.py`, pokazujący, w jaki sposób należy połączyć Gazebo z ROS 2, aby możliwa była wzajemna komunikacja.
 
+## Ewaluacja regulatora
+
+Po zbudowaniu workspace'u uruchom symulację toru:
+
+```bash
+ros2 launch roboracer_sim simulation.launch.py rviz:=false
+```
+
+W drugim terminalu uruchom ewaluację wybranego regulatora:
+
+```bash
+ros2 run roboracer_sim evaluate_controller --controller wall_pid_controller
+# albo:
+ros2 run roboracer_sim evaluate_controller --controller line_follower_pure_pursuit
+```
+
+Ewaluator rozpoczyna pomiar od pierwszej próbki `/odom` po uruchomieniu
+regulatora, używając bieżącego położenia jako początku okrążenia. Następnie
+zatrzymuje regulator po przejechaniu jednego pełnego obiegu centerline z
+`models/rally_track/meshes/centerline.stl`. Wynik zawiera czas, MAE, RMSE,
+95. percentyl oraz maksymalną odchyłkę od centerline. Położenie pojazdu pobiera
+z symulacyjnego ground truth na `/odom`; domyślne położenie toru to
+`x=0.7, y=-2.0, yaw=0°`. Można je zmienić opcjami `--track-x`, `--track-y`
+i `--track-yaw`, a ścieżkę STL opcją `--track-file`.
+
 
 ## Dodatkowe materiały
 * [Getting Started](docs/getting_started.md)

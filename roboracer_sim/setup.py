@@ -16,6 +16,8 @@ setup(
         (os.path.join('share', package_name, 'config'), glob('config/*')),
         (os.path.join('share', package_name, 'worlds'), glob('worlds/*')),
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
+        (os.path.join('share', package_name, 'meshes'),
+         ['../models/rally_track/meshes/centerline.stl']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -32,6 +34,7 @@ setup(
         'console_scripts': [
             'wall_pid_controller = roboracer_sim.wall_pid_controller:main',
             'line_follower_pure_pursuit = roboracer_sim.line_follower_pure_pursuit:main',
+            'evaluate_controller = roboracer_sim.evaluate_controller:main',
         ],
     },
 )

@@ -17,13 +17,13 @@ class LineFollowerPurePursuit(Node):
 
     DEFAULTS = {
         # Pure Pursuit / jazda
-        'speed': 1.5,
-        'min_speed': 0.4,
+        'speed': 0.8,
+        'min_speed': 0.3,
         'lookahead_gain': 3.0,       # Ld = gain * v  (dluzsze Ld = spokojniejsza jazda po prostej)
         'lookahead_min': 1.0,        # [m] (najblizsza widoczna ziemia ~0.63 m od tylnej osi)
         'lookahead_max': 2.2,        # [m] (widoczna linia siega ~2.7 m od tylnej osi)
         'steering_gain': 1.0,        # mnoznik kappa (<1 tlumi, >1 wzmacnia skret)
-        'curve_speed_gain': 0.6,     # v = speed / (1 + gain * |kappa|)
+        'curve_speed_gain': 1.0,     # v = speed / (1 + gain * |kappa|)
         'wheelbase': 0.325,          # [m] z URDF
         'steering_limit': 0.42,      # [rad] z URDF -> kappa_max = tan(limit)/wheelbase
         'lost_timeout': 0.3,         # [s] tyle trzymaj ostatnia komende po utracie linii

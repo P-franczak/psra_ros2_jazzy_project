@@ -21,13 +21,14 @@ class LineFollowerPurePursuit(Node):
 
     DEFAULTS = {
         # Pure Pursuit / jazda
-        'speed': 1.5,
-        'min_speed': 0.4,
+        'speed': 3.0,
+        'min_speed': 0.3,
         'lookahead_gain': 3.0,       # Ld = gain * v
         'lookahead_min': 1.0,        # [m] (najblizsza widoczna ziemia ~0.63 m od tylnej osi)
         'lookahead_max': 2.2,        # [m] (widoczna linia siega ~2.7 m od tylnej osi)
         'steering_gain': 1.0,        # mnoznik kappa (<1 tlumi, >1 wzmacnia skret)
-        'curve_speed_gain': 0.6,     # v = speed / (1 + gain * |kappa|)
+        'curve_speed_gain': 2.0,     # v = speed / (1 + gain * |kappa|)
+        'curve_slowdown_threshold': 0.35,  # ignore mild curvature [1/m]
         'wheelbase': 0.325,          # [m] z URDF
         'steering_limit': 0.42,      # [rad] z URDF -> kappa_max = tan(limit)/wheelbase
         'lost_timeout': 0.3,         # [s] tyle trzymaj ostatnia komende po utracie linii
@@ -39,8 +40,9 @@ class LineFollowerPurePursuit(Node):
         'use_dwpp': True,            # False = czysty Pure Pursuit (do porownania)
         'use_odom': True,            # False = okno liczone z ostatniej komendy (limiter)
         'odom_timeout': 0.5,         # [s]
-        'max_linear_accel': 1.5,     # [m/s^2]  (plugin dopuszcza 5.0)
-        'max_linear_decel': 3.0,     # [m/s^2]
+        'max_linear_accel': 1.5,     # [m/s^2] before curvature scaling
+        'max_linear_decel': 1.5,     # [m/s^2]
+        'curve_accel_gain': 1.5,     # reduce acceleration as curvature rises
         'max_angular_accel': 4.0,    # [rad/s^2]
         'window_dt': 0.15,           # [s] horyzont okna (wieksze = luzniejsze limity)
 
@@ -150,7 +152,11 @@ class LineFollowerPurePursuit(Node):
         kappa_max = math.tan(self.steering_limit) / self.wheelbase
         kappa = max(-kappa_max, min(kappa_max, kappa))
 
-        v = self.speed / (1.0 + self.curve_speed_gain * abs(kappa))
+        v = self.curvature_speed(
+            self.speed,
+            self.curve_speed_gain,
+            kappa,
+            self.curve_slowdown_threshold)
         v *= max(0.5, min(1.0, ld_eff / ld))   # widoczna linia krotsza niz Ld -> zwolnij
         v = max(self.min_speed, min(self.speed, v))
 
@@ -224,15 +230,40 @@ class LineFollowerPurePursuit(Node):
         if not self.use_dwpp:
             return v_d, v_d * kappa
         v_c, w_c = self.current_velocity()
+        linear_accel = self.acceleration_for_curvature(
+            self.max_linear_accel,
+            self.curve_accel_gain,
+            kappa,
+            self.curve_slowdown_threshold)
         v, w = self.dynamic_window(
             v_d, kappa, v_c, w_c,
-            self.max_linear_accel, self.max_linear_decel,
+            linear_accel, self.max_linear_decel,
             self.max_angular_accel, self.window_dt)
         self.get_logger().info(
             f'DWPP: zadane v={v_d:.2f} w={v_d * kappa:+.2f} | '
             f'aktualne v={v_c:.2f} w={w_c:+.2f} | komenda v={v:.2f} w={w:+.2f}',
             throttle_duration_sec=0.5)
         return v, w
+
+    @staticmethod
+    def effective_curvature(kappa, threshold):
+        return max(0.0, abs(kappa) - max(0.0, threshold))
+
+    @classmethod
+    def curvature_speed(cls, speed, curve_speed_gain, kappa, threshold):
+        effective_curvature = cls.effective_curvature(kappa, threshold)
+        return speed / (
+            1.0 + max(0.0, curve_speed_gain) * effective_curvature)
+
+    @classmethod
+    def acceleration_for_curvature(
+            cls, max_accel, curve_accel_gain, kappa, threshold):
+        """Allow faster acceleration on straights and less in tighter turns."""
+        base_accel = max(0.0, max_accel)
+        curvature_gain = max(0.0, curve_accel_gain)
+        effective_curvature = cls.effective_curvature(kappa, threshold)
+        return base_accel / (
+            1.0 + curvature_gain * effective_curvature)
 
     # ----------------------------------------------------------- dynamic window
     @staticmethod

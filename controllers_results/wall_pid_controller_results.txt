@@ -1,0 +1,10 @@
+=== Wynik ewaluacji regulatora ===
+Regulator: wall_pid_controller
+Status: one lap completed
+Czas okrążenia: 80.48 s
+Długość referencyjna: 85.81 m
+Próbki ground truth: 2368
+Błąd średni bezwzględny: 0.223 m
+RMSE odchyłki od centerline: 0.345 m
+95. percentyl błędu: 0.679 m
+Maksymalna odchyłka: 1.280 m

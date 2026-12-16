@@ -1,3 +1,0 @@
-controller,target_speed_mps,trials_requested,completed_laps,passing_trials,mean_peak_speed_mps,mean_p95_error_m,worst_p95_error_m,mean_error_sign_reversals,mean_error_variation_per_m,max_error_limit_m,passed,stop_reason
-line_follower_pure_pursuit_DW,0.5,1,1,1,0.5097607131175258,0.0685486962542595,0.0685486962542595,4.0,0.011136235600974305,0.5,True,all trials passed
-line_follower_pure_pursuit_DW,0.75,1,1,1,0.7525188978296214,0.08817193291147324,0.08817193291147324,6.0,0.015851840784593157,0.5,True,all trials passed

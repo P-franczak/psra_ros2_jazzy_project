@@ -1,2 +1,0 @@
-trial,controller,status,completed_lap,lap_time_s,path_length_m,start_x_m,start_y_m,start_yaw_rad,samples,mae_m,rmse_m,p95_m,max_error_m,progress_m,target_speed_mps,mean_speed_mps,peak_speed_mps,error_sign_reversals,error_variation_per_m,controller_params
-1,line_follower_pure_pursuit,interrupted by user,False,,85.80638341406201,-2.0433852357249813e-17,-1.999999999999978,-1.491426827095569e-13,354,0.5211480310769346,0.6831105652448284,1.030377561001968,1.0303981912855598,10.274027213016033,3.0,0.9053335102311229,2.972439053541995,2,0.18205536951111706,"[""speed:=3.0""]"

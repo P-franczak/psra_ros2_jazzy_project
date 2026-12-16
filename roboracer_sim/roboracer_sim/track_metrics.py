@@ -93,3 +93,15 @@ def project_to_path(x, y, segments, path_length, predicted_progress=None):
 
     _, progress, signed_error = min(eligible, key=progress_difference)
     return progress, signed_error
+
+
+def point_at_progress(progress, segments, path_length):
+    """Return centerline coordinates at a cumulative path distance."""
+    distance = progress % path_length
+    for x0, y0, dx, dy, _, length, cumulative in segments:
+        if distance <= cumulative + length:
+            fraction = (distance - cumulative) / length
+            return x0 + fraction * dx, y0 + fraction * dy
+    x0, y0, dx, dy, _, length, cumulative = segments[0]
+    fraction = (distance - cumulative) / length
+    return x0 + fraction * dx, y0 + fraction * dy

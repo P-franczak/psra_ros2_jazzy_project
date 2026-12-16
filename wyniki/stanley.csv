@@ -1,0 +1,2 @@
+trial,controller,status,completed_lap,lap_time_s,path_length_m,start_x_m,start_y_m,start_yaw_rad,samples,mae_m,rmse_m,p95_m,max_error_m,progress_m,controller_params
+1,line_follower_stanley,interrupted by user,False,,85.80638341406201,,,,0,,,,,0.0,"[""speed:=0.9"", ""k:=1.2""]"

@@ -3,11 +3,12 @@ import math
 
 import numpy as np
 import rclpy
+from geometry_msgs.msg import PointStamped, Twist
+from rcl_interfaces.msg import SetParametersResult
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from rcl_interfaces.msg import SetParametersResult
-from sensor_msgs.msg import Image, CameraInfo
-from geometry_msgs.msg import Twist, PointStamped
+from sensor_msgs.msg import CameraInfo, Image
 
 
 class LineFollowerStanley(Node):
@@ -15,11 +16,11 @@ class LineFollowerStanley(Node):
     DEFAULTS = {
         # Sterowanie Stanley
         'speed': 0.8,
-        'min_speed': 0.5,
+        'min_speed': 0.3,
         'k': 1.0,                    # wzmocnienie regulatora
         'ks': 0.5,                   # stala zmiekczajaca [m/s]
         'curve_speed_gain': 1.0,
-        'max_accel': 0.8,            # maksymalne przyspieszenie [m/s^2]
+        'max_accel': 0.3,            # maksymalne przyspieszenie [m/s^2]
         'max_decel': 1.2,            # maksymalne hamowanie [m/s^2]
         'max_angular_accel': 3.0,    # zmiana predkosci katowej [rad/s^2]
         'wheelbase': 0.325,
@@ -556,11 +557,12 @@ def main(args=None):
     try:
         rclpy.spin(node)
 
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
 
     finally:
-        node.cmd_pub.publish(Twist())
+        if rclpy.ok():
+            node.cmd_pub.publish(Twist())
         node.destroy_node()
 
         if rclpy.ok():

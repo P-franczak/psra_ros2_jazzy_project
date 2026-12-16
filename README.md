@@ -162,6 +162,125 @@ z symulacyjnego ground truth na `/odom`; domyślne położenie toru to
 `x=0.7, y=-2.0, yaw=0°`. Można je zmienić opcjami `--track-x`, `--track-y`
 i `--track-yaw`, a ścieżkę STL opcją `--track-file`.
 
+Ewaluator obsługuje również regulator Stanley. Można wykonać kilka
+kolejnych okrążeń tego samego regulatora, zapisać osobny wiersz CSV dla
+każdej próby, zapisać telemetrię każdej próbki `/odom` i przekazać
+parametry ROS regulatora:
+
+```bash
+ros2 run roboracer_sim evaluate_controller_trials \
+  --controller line_follower_pure_pursuit \
+  --trials 3 \
+  --csv wyniki/pp.csv \
+  --trace-csv wyniki/pp_trace.csv \
+  --target-speed 0.8 \
+  --controller-param speed:=0.8 \
+  --controller-param curve_speed_gain:=1.0
+```
+
+Kolejne próby odbywają się na tej samej uruchomionej symulacji i zaczynają
+się przy miejscu zakończenia poprzedniego okrążenia. Ewaluator nie resetuje
+ani nie teleportuje robota; porównując osobne uruchomienia, należy ręcznie
+uruchamiać symulację z tym samym położeniem początkowym i używać tych samych
+ustawień środowiska. CSV zapisuje też pozycję i orientację startową, żeby
+ułatwić kontrolę, czy próby zaczęły się w porównywalnym miejscu. Zawiera
+również status, czas okrążenia, liczbę próbek oraz MAE, RMSE, P95 i
+ATE RMSE, RTE RMSE dla okien 1 m, maksymalną odchyłkę od centerline, a także
+średnią i szczytową prędkość
+zmierzoną przez odometrię. Telemetria zawiera czas, pozycję, orientację,
+prędkość, postęp na torze, pozycję referencyjną najbliższego punktu
+centerline i liczbę zmian znaku błędu bocznego (diagnostyka oscylacji).
+ATE porównuje pozycję robota z centerline po takim samym przebytym dystansie;
+RTE porównuje względne przesunięcie robota i referencji co 1 m. Oba są
+metrykami diagnostycznymi i nie zmieniają kryterium zaliczenia sweepu.
+
+Aby znaleźć najwyższą prędkość, przy której regulator spełnia kryteria
+śledzenia, wykonaj rosnący sweep prędkości. Sweep jest nastawiony na
+prędkość: P95 i oscylacje są raportowane, ale nie obniżają wyniku. Poziom
+przechodzi, gdy wszystkie okrążenia się zakończą i maksymalna odchyłka
+bezwzględna nie przekroczy wybranego limitu:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/src/install/setup.bash
+ros2 launch roboracer_sim simulation.launch.py rviz:=false
+```
+
+W osobnym terminalu uruchom sweep. Ewaluator uruchamia regulator sam:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/src/install/setup.bash
+ros2 run roboracer_sim speed_sweep_controller \
+  --controller line_follower_pure_pursuit_DW \
+  --start-speed 0.5 \
+  --max-speed 3.0 \
+  --speed-step 0.25 \
+  --trials 1 \
+  --max-error 0.25 \
+  --output-dir wyniki/speed_sweeps \
+  --controller-param min_speed:=0.5 \
+  --controller-param max_linear_accel:=1.5 \
+  --controller-param max_linear_decel:=1.5 \
+  --controller-param curve_accel_gain:=1.5 \
+  --controller-param curve_speed_gain:=2.0 \
+  --controller-param curve_slowdown_threshold:=0.35
+```
+
+Aktywny model `gym` ma teraz limit 3 m/s i 1,5 m/s²; domyślna prędkość
+DWPP wynosi 3 m/s. Dla DWPP większe `curve_speed_gain` wyraźniej
+obniża zadaną prędkość, a `curve_accel_gain` zmniejsza przyspieszenie wraz
+ze wzrostem krzywizny powyżej `curve_slowdown_threshold`. Wartość `--max-error`
+powyżej jest przykładowa;
+należy dobrać ją do użytecznej szerokości toru, zostawiając miejsce na
+szerokość pojazdu i margines od ścian. To przybliżony limit odległości od
+centerline, a nie bezpośredni pomiar kontaktu ze ścianą. Sweep zatrzymuje się
+przy pierwszym poziomie, który przekroczy limit lub nie ukończy wszystkich
+okrążeń.
+Oscylacje nie odrzucają automatycznie prędkości; są widoczne na wykresie
+błędu i w liczbie zmian jego znaku. Dla regulatorów należy użyć takich
+samych ustawień symulacji i punktu startowego.
+
+Każdy sweep zapisuje `speed_sweep.csv` z wynikiem poziomów oraz osobne
+pliki `trials_*.csv` i `trace_*.csv` w nowym katalogu pod
+`wyniki/speed_sweeps`. Nazwa katalogu jest domyślnie znacznikiem czasu;
+można ją nadpisać przez `--run-name`, ale katalog nie może już istnieć.
+Najwyższą zaliczoną prędkość zadaną i średnią zmierzoną prędkość szczytową
+kilku regulatorów można porównać wykresem.
+
+```bash
+ros2 run roboracer_sim plot_controller_speed_sweeps \
+  --sweep "Pure Pursuit=$HOME/ros2_ws/src/wyniki/speed_sweeps/pure_pursuit/speed_sweep.csv" \
+  --sweep "Stanley=$HOME/ros2_ws/src/wyniki/speed_sweeps/stanley/speed_sweep.csv" \
+  --output wyniki/maksymalna_predkosc.png
+```
+
+Wykres przebiegu porównuje pozycję robota z centerline (kolor pokazuje czas),
+zmierzoną prędkość względem zadanej i podpisany błąd boczny w czasie:
+
+```bash
+ros2 run roboracer_sim plot_controller_telemetry \
+  --trace "Pure Pursuit @ 1.0 m/s=$HOME/ros2_ws/src/wyniki/speed_sweeps/pure_pursuit/trace_speed_1.csv" \
+  --trace "Stanley @ 0.8 m/s=$HOME/ros2_ws/src/wyniki/speed_sweeps/stanley/trace_speed_0p8.csv" \
+  --error-tolerance 0.10 \
+  --output wyniki/przebiegi.png
+```
+
+Wyniki kilku regulatorów można porównać na jednym wykresie. Podaj każdą
+ewaluację jako `etykieta=ścieżka.csv`; próby, które nie ukończyły okrążenia,
+są pomijane:
+
+```bash
+ros2 run roboracer_sim plot_controller_comparison \
+  --csv "Pure Pursuit=wyniki/pp.csv" \
+  --csv "Stanley=wyniki/stanley.csv" \
+  --output wyniki/porownanie.png
+```
+
+Wykres zapisuje czas okrążenia, MAE, RMSE, ATE RMSE, 1 m RTE RMSE i P95,
+wraz ze średnią, odchyleniem standardowym i punktami dla ukończonych prób.
+Dodaj `--show`, aby otworzyć wykres w oknie.
+
 
 ## Dodatkowe materiały
 * [Getting Started](docs/getting_started.md)
